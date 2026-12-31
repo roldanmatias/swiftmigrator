@@ -1,4 +1,4 @@
-# Swift 6 Migration Playbook (v2)
+# Swift 6 Migration Playbook (v2.1)
 
 Rules a migration agent follows to move a Swift 5 module to the **Swift 6 language mode** (complete data-race safety).
 It is written to be loaded as **prompt context**: rules are numbered so the agent can cite them in its reports (`applied R4, R11`).
@@ -6,12 +6,15 @@ It is written to be loaded as **prompt context**: rules are numbered so the agen
 - Reference fixtures (manual migrations; every example below comes from one of them):
   - `fixtures/before/FeedKit` → `fixtures/after/FeedKit` (v1: globals, Sendable, callbacks, UI isolation)
   - `fixtures/before/BookingSync` → `fixtures/after/BookingSync` (v2: actors, async streams, reentrancy, task lifecycle, approachable concurrency)
+  - `fixtures/before/SearchKit` → `fixtures/after/SearchKit` (v2.1: Combine → async/await, `@Published` → `@Observable`)
+  - Combine ↔ async bridges and a Combine/AsyncSequence contract suite: swift-mastery's `Sources/Combine` and `Tests/CombineSearchTests`
 - Concept references: `notes/swift6-concurrency.md`, swift-mastery's `notes/swift-6.4-language-concurrency.md`, and the official guide at https://docs.swift.org/latest/documentation/migrationguide
 
 | Version | Changes |
 | --- | --- |
 | v1 | R1–R16 from the FeedKit migration |
 | v2 | **Approachable concurrency** (R17 per-target isolation defaults, R18 `NonisolatedNonsendingByDefault` with `swift package migrate`, R19 `@concurrent`), **isolated conformances** (R20, and R7 reordered), **reentrancy II** (R21), **streams** (R22), **task lifecycle and cancellation** (R23), **synchronization and the cooperative pool** (R24, R2 ladder updated), **async cleanup** (R25). New lookup rows, forbidden actions, escalation triggers and checks. Verified on Swift 6.3.2 and 6.4.2 |
+| v2.1 | **Combine**: pipeline → async/`Task` (R26), errors that terminate a chain (R27), `ObservableObject` / `@Published` → `@Observable` (R28), bridging while a migration is incomplete (R29). New lookup rows, forbidden actions, escalation triggers and checks. Verified on Swift 6.4.2 |
 
 ---
 
@@ -81,6 +84,12 @@ New diagnostics often show up *after* a fix (adding `@MainActor` exposes protoco
 | No diagnostic, but `Task { while true … }` / `Task.detached` loop capturing `self` | R23 |
 | No diagnostic, but `queue.sync`, `DispatchSemaphore.wait`, `group.wait` reachable from async code | R24 |
 | No diagnostic, but async cleanup (release, unlock, flush) on exit paths | R25 |
+| No diagnostic, but `import Combine` with `debounce` / `switchToLatest` / `flatMap` / `combineLatest` in a model | R26 |
+| No diagnostic, but `.sink { self.… }` stored in a `Set<AnyCancellable>` owned by `self` | R29 (weak capture), R23 |
+| No diagnostic, but `.replaceError` / `.catch` after `switchToLatest` or `flatMap` | R27 |
+| No diagnostic, but `ObservableObject`, `@Published`, `@StateObject`, `@ObservedObject`, `@EnvironmentObject` | R28 |
+| `capture of '…' with non-Sendable type 'AnyCancellable' in a '@Sendable' closure` | R29 |
+| `sending '…' risks causing data races` on `Future`, `PassthroughSubject` or a publisher | R29 (keep Combine on one actor) |
 | Region diagnostics missing under `-typecheck` | they come from a SIL pass: always do a full build |
 
 ---
@@ -386,6 +395,78 @@ Also: copy state out under the lock and **call out after unlocking** (handlers, 
 - Portable shield: `await Task { await cleanup() }.value` (an unstructured task doesn't inherit cancellation).
 - Pre-6.4 toolchains: `do { … } catch { … }` and run the cleanup on both paths.
 
+### R26 — Combine pipeline → owned `Task` (or `AsyncSequence`)
+Combine is not deprecated, and a migration that touches only isolation should leave working Combine code alone (§6). Migrate it when the type is already being moved to `@Observable` / async, or when the pipeline has to call `async` code.
+
+Operator mapping:
+
+| Combine | async/await |
+|---|---|
+| `debounce(for:scheduler:)` | cancel the previous `Task`, then `try await clock.sleep(for:)` at the start of the new one. The clock is injected (`any Clock<Duration>`). |
+| `removeDuplicates()` | compare with the last value you acted on (`lastSearched`) |
+| `switchToLatest()`, `flatMap(maxPublishers: .max(1))` | cancel the previous task. The service call is cancelled with it |
+| `map { Future / publisher }` | `try await service.call()` |
+| `receive(on: DispatchQueue.main)` | `@MainActor` on the type (R6) |
+| `sink` + `store(in:)` | no stored subscription: the task is the subscription (R23) |
+| `PassthroughSubject` / `CurrentValueSubject` as an event source | `AsyncStream.makeStream` (R22) |
+| `combineLatest`, `merge`, `zip` of long-lived streams | **escalate**: needs `swift-async-algorithms` (a new dependency, §6) |
+
+Two properties of the migrated code are easy to get wrong, and the compiler reports neither:
+1. **A cancelled task can still return a value**: the service may ignore cancellation. Check `Task.isCancelled` after every `await` that precedes a state write, or a stale response overwrites a newer one (the same bug as R21, on the way back).
+2. **Cancelling the previous task and starting the next must be one synchronous step** in the `didSet` / event handler, so there is never more than one timer.
+```swift
+// before
+$query.dropFirst().map(trim).debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
+    .removeDuplicates().map { service.search($0) }.switchToLatest().sink { … }.store(in: &cancellables)
+
+// after
+public var query = "" { didSet { if query != oldValue { queryDidChange() } } }
+private func queryDidChange() {
+    searchTask?.cancel()                                           // switchToLatest
+    let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    searchTask = Task { [weak self, clock, debounce] in            // R23, R29
+        do { try await clock.sleep(for: debounce) } catch { return }   // debounce
+        await self?.search(text)
+    }
+}
+```
+If a result should remain a stream (several consumers, or the pipeline is a reusable operator), use `AsyncStream`-returning operators instead of a task per event: see swift-mastery `AsyncOperators.swift` (`debounced`, `removingDuplicates`, `mapLatest`). Each cancels its pump task in `onTermination`.
+
+Verify with a manual clock and a held service call, never `sleep`: coalescing, a timer restart, a stale response, a blank query and teardown (swift-mastery's eight-test contract runs unchanged against the Combine and the async version).
+
+### R27 — An error terminates a Combine chain; in async code it is a value
+In Combine, a failure completes the whole pipeline. `.replaceError` or `.catch` placed **after** `switchToLatest` / `flatMap` handles it at the outer level, so after the first failed request every later input is ignored. The compiler accepts it and the happy-path tests pass.
+- When migrating, make the error local to one operation: `do { results = try await … } catch { errorMessage = … }`. The next input starts a new task, so the pipeline cannot die.
+- While Combine remains, the fix is `.catch` **inside** the `flatMap` closure (per request), or a `Result` output.
+- Reset the loading flag on **every** path (success, failure, blank query). Cancelled paths leave it alone, because the newer task owns it.
+- Regression test, always: fail one request, then send a good one and expect results.
+
+### R28 — `ObservableObject` / `@Published` → `@MainActor @Observable`
+| Before | After |
+|---|---|
+| `final class M: ObservableObject` | `@MainActor @Observable final class M` (R6) |
+| `@Published var x` | `var x` (use `didSet` for side effects: `didSet` does not run in `init`, so the old `dropFirst()` goes away) |
+| `@Published private(set) var x` | `private(set) var x` |
+| dependencies, tasks, caches | `@ObservationIgnored private var …` (not UI state, must not trigger updates) |
+| `@StateObject var m = M()` | `@State var m = M()` |
+| `@ObservedObject var m` | plain `var m` (a `@Bindable var m` if the view needs `$m.x` bindings) |
+| `@EnvironmentObject var m` | `@Environment(M.self) var m` |
+| `.environmentObject(m)` | `.environment(m)` |
+| a `$x` publisher still used outside the type | R29 bridge, or `Observations { x }` (Swift 6.2+) |
+
+- `@Observable` needs macOS 14 / iOS 17. A lower deployment target is a §6 escalation.
+- Do not build a stored `Task` property without `@ObservationIgnored`: the macro would instrument it.
+- `deinit` of an actor-isolated class cannot touch isolated state: use `isolated deinit` (R9) to cancel the task.
+
+### R29 — Bridging while the migration is incomplete
+Prefer migrating a whole feature at once. When a Combine caller or callee remains:
+- **Combine → async**: `publisher.values` subscribes **when iteration starts**, so values sent before the `for await` begins are lost for a `PassthroughSubject`. Use the eager `stream(of:)` wrapper from swift-mastery `Bridges.swift` when that matters.
+- Ending an `AsyncStream` takes a cancelled consumer or the **last reference** being released; `break` alone does not end a stream you still hold. Scope the stream to a function, or cancel the task.
+- **async → Combine**: wrap one operation with `taskPublisher` (`Deferred { Future }` + `handleEvents(receiveCancel:)` that cancels the `Task`). Without the cancel hook, `switchToLatest` only *ignores* the old work instead of stopping it.
+- **Keep Combine on one actor** (`@MainActor`). `Future.Promise`, subjects and `AnyCancellable` are not `Sendable`, and a main-actor-isolated closure can capture them. Don't add `@preconcurrency import Combine` or `@unchecked Sendable`: on Swift 6.4 / macOS 26 neither is needed (§5).
+- If an `AnyCancellable` has to be captured by a `@Sendable` closure (`onTermination`), put it in a `@MainActor` box and hop (`Task { @MainActor in box.cancel() }`). Cancellation is then prompt, not instant: test it by waiting on a flag, never by sleeping.
+- **Retain cycles**: `.sink { self.x = $0 }` stored in a property of `self` never deallocates. `[weak self]` in every `sink` / `assign` closure (`assign(to:on:)` captures strongly: use `assign(to: &$property)` or a weak `sink`). Regression test: create the object, drop it, expect a `weak` reference to be `nil`.
+
 ---
 
 ## 4. Forbidden actions
@@ -402,6 +483,10 @@ Also: copy state out under the lock and **call out after unlocking** (handlers, 
 - `#available` as the only guard around `withTaskCancellationShield` (R25).
 - Editing generated, vendored, or third-party sources.
 - Renaming or removing public API (deprecate instead, R13).
+- Deleting a Combine pipeline without a test that exercises debounce, a stale response and an error followed by a good input (R26, R27).
+- `.replaceError` / `.catch` after `switchToLatest` or `flatMap` (R27).
+- `@Published` kept inside an `@Observable` class, or `@Observable` on a class that is still passed to `@StateObject` / `@ObservedObject` (R28).
+- A stored `sink` closure that captures `self` strongly (R29).
 
 ## 5. Unsafe opt-out policy
 Every opt-out gets a one-line comment: **why it's safe + when to remove it**. All of them are listed in the report as follow-up refactors.
@@ -422,6 +507,8 @@ Every opt-out gets a one-line comment: **why it's safe + when to remove it**. Al
 - The same file fails the build or tests after **N** attempts.
 - `NonisolatedNonsendingByDefault` moves work onto the main actor that looks CPU-heavy, and you can't tell from the code whether it was intentional (R18).
 - A reentrancy fix changes observable semantics (for example, deduplication changes how many requests a backend sees, or a hold makes nights look unavailable during payment) (R21).
+- The Combine chain uses `combineLatest`, `merge`, `zip`, `throttle`, `share` or `multicast` across long-lived inputs. The async equivalent needs `swift-async-algorithms` or a hand-written operator (R26).
+- Combine is part of a public API (publishers in public signatures) or the deployment target is below macOS 14 / iOS 17 for `@Observable` (R13, R28).
 - The test suite hangs. Capture stacks (`sample <pid>` or the debugger) and report them; never "fix" a hang by adding timeouts (R24).
 
 ---
@@ -431,13 +518,14 @@ Every opt-out gets a one-line comment: **why it's safe + when to remove it**. Al
 - [ ] Test suite green **10×** in a row (concurrency bugs are flaky), with no test sleeping on real time to wait for concurrent work.
 - [ ] Every opt-out has a justification comment and appears in the report.
 - [ ] Public API: only additions and deprecations (or approved breaks).
-- [ ] Regression tests for R11/R12/R21/R23 issues found.
+- [ ] Regression tests for R11/R12/R21/R23/R26/R27/R29 issues found (stale response, error then recovery, deallocation).
 - [ ] Per-target isolation settings recorded (R17); every remaining `@concurrent` justified (R18).
 - [ ] No blocking waits reachable from async code (R24): `grep -nE 'queue\.sync|\.wait\(|semaphore|Thread\.sleep'`.
 
 Fixture results:
 - FeedKit: `before` = 18 complete-checking warnings → `after` = 0 warnings, 9 test functions (11 cases) passing.
 - BookingSync: `before` = 36 (31 + 5 in the vendored SDK) → `after` = 0 on Swift 6.3.2 and 6.4.2 with warnings as errors; 18 Swift Testing functions (46 cases), 10 green runs in a row.
+- SearchKit: `before` = **0** diagnostics in Swift 6 mode (the migration is rule-driven, not compiler-driven) and 3 real-time XCTest tests → `after` = 0 warnings, no `import Combine`, 5 Swift Testing functions (stale response, error recovery and deallocation are the regression tests) on a manual clock.
 
 ## 8. Report format (one per file)
 ```json
@@ -490,3 +578,13 @@ Fixture results:
 | `BookingSyncDemo/main.swift` | R17 (default `MainActor` isolation in the app target) |
 | `Package.swift` | R16, R17, R18 (tools 6.2, per-target settings, warnings as errors) |
 | `BookingSyncTests.swift` | R15 (+ regression tests for R21, R23, R24; `ManualClock`) |
+
+## Appendix — SearchKit before → after map (v2.1)
+
+| File | Rules |
+|---|---|
+| `Models.swift` | R2.1 |
+| `ListingSearching.swift` | R26 (publisher → `async throws`), R2 (`Sendable` protocol) |
+| `ListingSearchViewModel.swift` | R6, R9 (`isolated deinit`), R21 + R26 (stale-response check), R23 (owned task), R26 (debounce, dedupe, switchToLatest), R27 (error is a value), R28 (`@Observable`), R29 (no strong `sink`) |
+| `Package.swift` | R16 (tools 6.2, language mode 6, warnings as errors) |
+| `SearchKitTests.swift` | R15 (Swift Testing, `ManualClock`; regression tests for R21/R26, R27, R23/R29) |
