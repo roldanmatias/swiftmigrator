@@ -20,7 +20,7 @@ swiftmigrator combines **deterministic tooling** (SwiftSyntax, SwiftPM, the comp
 | Reference fixture BookingSync (actors, async streams, reentrancy), migrated by hand | ✅ Done |
 | Reference fixture SearchKit (Combine → async/await, `@Observable`), migrated by hand | ✅ Done |
 | Concurrency notes | ✅ Done |
-| `scanner`: SwiftSyntax CLI that builds a prioritized queue of files to migrate | 🚧 Planned |
+| [`scanner`](scanner/README.md): SwiftSyntax CLI that builds a prioritized queue of files to migrate | ✅ Done |
 | `pipeline`: agent loop (migrate → compile → test → lint → retry) with logging | 🚧 Planned |
 | Evals, optimizations, orchestration | 🚧 Planned |
 
@@ -28,6 +28,7 @@ swiftmigrator combines **deterministic tooling** (SwiftSyntax, SwiftPM, the comp
 
 ```
 swiftmigrator/
+├── scanner/                     # SwiftSyntax CLI: scans sources, writes the migration queue (queue.json)
 ├── playbook/
 │   └── MIGRATION_PLAYBOOK.md    # Numbered rules (R1–R29) used as agent prompt context
 ├── fixtures/
@@ -132,6 +133,7 @@ cd ../../after/SearchKit && swift build && swift test
 
 - Swift 6.0+ toolchain (Xcode 16+) for FeedKit; Swift 6.2+ (Xcode 26+) for the BookingSync and SearchKit `after` fixtures
 - Xcode for the `before` tests: they use XCTest, which the Command Line Tools don't include
+- Swift 6.4 toolchain for `scanner` (SwiftSyntax 604)
 - macOS 14+ for the FeedKit and BookingSync `after` fixtures and both SearchKit packages (Observation framework)
 
 ## References

@@ -1,0 +1,905 @@
+{
+  "queue" : [
+    {
+      "findings" : [
+        {
+          "detail" : "public Article is not marked Sendable",
+          "kind" : "nonSendablePublicType",
+          "line" : 4,
+          "rule" : "R2"
+        },
+        {
+          "detail" : "public FeedError is not marked Sendable",
+          "kind" : "nonSendablePublicType",
+          "line" : 16,
+          "rule" : "R2"
+        }
+      ],
+      "linesOfCode" : 15,
+      "path" : "FeedKit/Sources/FeedKit/Models.swift",
+      "position" : 1,
+      "rules" : [
+        "R2"
+      ],
+      "score" : 2,
+      "tier" : "foundation"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "public Listing is not marked Sendable",
+          "kind" : "nonSendablePublicType",
+          "line" : 1,
+          "rule" : "R2"
+        },
+        {
+          "detail" : "public SearchError is not marked Sendable",
+          "kind" : "nonSendablePublicType",
+          "line" : 10,
+          "rule" : "R2"
+        }
+      ],
+      "linesOfCode" : 12,
+      "path" : "SearchKit/Sources/SearchKit/Models.swift",
+      "position" : 2,
+      "rules" : [
+        "R2"
+      ],
+      "score" : 2,
+      "tier" : "foundation"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "public AvailabilitySnapshot is not marked Sendable",
+          "kind" : "nonSendablePublicType",
+          "line" : 3,
+          "rule" : "R2"
+        },
+        {
+          "detail" : "public Reservation is not marked Sendable",
+          "kind" : "nonSendablePublicType",
+          "line" : 12,
+          "rule" : "R2"
+        },
+        {
+          "detail" : "public SyncError is not marked Sendable",
+          "kind" : "nonSendablePublicType",
+          "line" : 23,
+          "rule" : "R2"
+        }
+      ],
+      "linesOfCode" : 24,
+      "path" : "BookingSync/Sources/BookingSync/Models.swift",
+      "position" : 3,
+      "rules" : [
+        "R2"
+      ],
+      "score" : 3,
+      "tier" : "foundation"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import Combine",
+          "kind" : "combineImport",
+          "line" : 1,
+          "rule" : "R26"
+        },
+        {
+          "detail" : "AnyPublisher",
+          "kind" : "combinePublisherType",
+          "line" : 5,
+          "rule" : "R26"
+        }
+      ],
+      "linesOfCode" : 4,
+      "path" : "SearchKit/Sources/SearchKit/ListingSearching.swift",
+      "position" : 4,
+      "rules" : [
+        "R26"
+      ],
+      "score" : 3,
+      "tier" : "foundation"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "public func resolveInBackground takes a completion handler",
+          "kind" : "completionHandler",
+          "line" : 18,
+          "rule" : "R14"
+        },
+        {
+          "detail" : "DispatchQueue.global().async",
+          "kind" : "globalQueueDispatch",
+          "line" : 20,
+          "rule" : "R19"
+        }
+      ],
+      "linesOfCode" : 19,
+      "path" : "BookingSync/Sources/BookingSync/ConflictResolver.swift",
+      "position" : 5,
+      "rules" : [
+        "R14",
+        "R19"
+      ],
+      "score" : 6,
+      "tier" : "foundation"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "global var feedPageSize",
+          "kind" : "globalMutableState",
+          "line" : 4,
+          "rule" : "R1"
+        },
+        {
+          "detail" : "global var requestCount",
+          "kind" : "globalMutableState",
+          "line" : 7,
+          "rule" : "R1"
+        },
+        {
+          "detail" : "static var baseURL",
+          "kind" : "globalMutableState",
+          "line" : 11,
+          "rule" : "R1"
+        }
+      ],
+      "linesOfCode" : 6,
+      "path" : "FeedKit/Sources/FeedKit/Config.swift",
+      "position" : 6,
+      "rules" : [
+        "R1"
+      ],
+      "score" : 6,
+      "tier" : "foundation"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "global var syncBatchSize",
+          "kind" : "globalMutableState",
+          "line" : 4,
+          "rule" : "R1"
+        },
+        {
+          "detail" : "static var maxRetries",
+          "kind" : "globalMutableState",
+          "line" : 7,
+          "rule" : "R1"
+        },
+        {
+          "detail" : "static var pollInterval",
+          "kind" : "globalMutableState",
+          "line" : 8,
+          "rule" : "R1"
+        },
+        {
+          "detail" : "global var syncAttempts",
+          "kind" : "globalMutableState",
+          "line" : 12,
+          "rule" : "R1"
+        }
+      ],
+      "linesOfCode" : 7,
+      "path" : "BookingSync/Sources/BookingSync/SyncConfig.swift",
+      "position" : 7,
+      "rules" : [
+        "R1"
+      ],
+      "score" : 8,
+      "tier" : "foundation"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import LegacyCalendarAPI",
+          "kind" : "vendoredImport",
+          "line" : 3,
+          "rule" : "R10"
+        }
+      ],
+      "linesOfCode" : 20,
+      "path" : "BookingSync/Sources/BookingSyncDemo/main.swift",
+      "position" : 8,
+      "rules" : [
+        "R10"
+      ],
+      "score" : 1,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "one child task per element",
+          "kind" : "unboundedTaskGroup",
+          "line" : 17,
+          "rule" : "R12"
+        }
+      ],
+      "linesOfCode" : 20,
+      "path" : "FeedKit/Sources/FeedKit/ImagePrefetcher.swift",
+      "position" : 9,
+      "rules" : [
+        "R12"
+      ],
+      "score" : 3,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import LegacyNetworking",
+          "kind" : "vendoredImport",
+          "line" : 2,
+          "rule" : "R10"
+        },
+        {
+          "detail" : "public func fetchArticles takes a completion handler",
+          "kind" : "completionHandler",
+          "line" : 14,
+          "rule" : "R14"
+        }
+      ],
+      "linesOfCode" : 39,
+      "path" : "FeedKit/Sources/FeedKit/FeedService.swift",
+      "position" : 10,
+      "rules" : [
+        "R10",
+        "R14"
+      ],
+      "score" : 4,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "book reads bookedNights, awaits, then writes it",
+          "kind" : "actorReentrancy",
+          "line" : 20,
+          "rule" : "R21"
+        }
+      ],
+      "linesOfCode" : 32,
+      "path" : "BookingSync/Sources/BookingSync/BookingCoordinator.swift",
+      "position" : 11,
+      "rules" : [
+        "R21"
+      ],
+      "score" : 5,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "static shared instance",
+          "kind" : "sharedSingleton",
+          "line" : 6,
+          "rule" : "R2"
+        },
+        {
+          "detail" : "lock guards state by hand",
+          "kind" : "lockOrQueueState",
+          "line" : 9,
+          "rule" : "R24"
+        }
+      ],
+      "linesOfCode" : 22,
+      "path" : "FeedKit/Sources/FeedKit/FeedCache.swift",
+      "position" : 12,
+      "rules" : [
+        "R2",
+        "R24"
+      ],
+      "score" : 5,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import LegacyCalendarAPI",
+          "kind" : "vendoredImport",
+          "line" : 2,
+          "rule" : "R10"
+        },
+        {
+          "detail" : "availability reads cache, awaits, then writes it",
+          "kind" : "actorReentrancy",
+          "line" : 12,
+          "rule" : "R21"
+        }
+      ],
+      "linesOfCode" : 21,
+      "path" : "BookingSync/Sources/BookingSync/AvailabilityCache.swift",
+      "position" : 13,
+      "rules" : [
+        "R10",
+        "R21"
+      ],
+      "score" : 6,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import LegacyCalendarAPI",
+          "kind" : "vendoredImport",
+          "line" : 2,
+          "rule" : "R10"
+        },
+        {
+          "detail" : "class AvailabilityFeed: CalendarClientDelegate",
+          "kind" : "delegateConformance",
+          "line" : 5,
+          "rule" : "R22"
+        },
+        {
+          "detail" : "handlers is a list of closures",
+          "kind" : "multicastHandlers",
+          "line" : 7,
+          "rule" : "R22"
+        }
+      ],
+      "linesOfCode" : 22,
+      "path" : "BookingSync/Sources/BookingSync/AvailabilityFeed.swift",
+      "position" : 14,
+      "rules" : [
+        "R10",
+        "R22"
+      ],
+      "score" : 6,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "deinit calls methods",
+          "kind" : "isolatedDeinitWork",
+          "line" : 18,
+          "rule" : "R9"
+        },
+        {
+          "detail" : "read and write of stats split across awaits",
+          "kind" : "splitReadModifyWrite",
+          "line" : 34,
+          "rule" : "R11"
+        }
+      ],
+      "linesOfCode" : 26,
+      "path" : "FeedKit/Sources/FeedKit/ReadingTracker.swift",
+      "position" : 15,
+      "rules" : [
+        "R9",
+        "R11"
+      ],
+      "score" : 8,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "stored callback onPass",
+          "kind" : "storedCallback",
+          "line" : 8,
+          "rule" : "R5"
+        },
+        {
+          "detail" : "loop inside a Task that doesn't capture self weakly",
+          "kind" : "endlessTask",
+          "line" : 16,
+          "rule" : "R23"
+        },
+        {
+          "detail" : "Task.detached",
+          "kind" : "unstructuredTask",
+          "line" : 16,
+          "rule" : "R23"
+        }
+      ],
+      "linesOfCode" : 26,
+      "path" : "BookingSync/Sources/BookingSync/SyncEngine.swift",
+      "position" : 16,
+      "rules" : [
+        "R5",
+        "R23"
+      ],
+      "score" : 10,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "static shared instance",
+          "kind" : "sharedSingleton",
+          "line" : 5,
+          "rule" : "R2"
+        },
+        {
+          "detail" : "queue guards state by hand",
+          "kind" : "lockOrQueueState",
+          "line" : 7,
+          "rule" : "R24"
+        },
+        {
+          "detail" : "queue.sync",
+          "kind" : "blockingWait",
+          "line" : 17,
+          "rule" : "R24"
+        },
+        {
+          "detail" : "queue.sync",
+          "kind" : "blockingWait",
+          "line" : 21,
+          "rule" : "R24"
+        }
+      ],
+      "linesOfCode" : 16,
+      "path" : "BookingSync/Sources/BookingSync/ReservationStore.swift",
+      "position" : 17,
+      "rules" : [
+        "R2",
+        "R24"
+      ],
+      "score" : 15,
+      "tier" : "service"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import Combine",
+          "kind" : "combineImport",
+          "line" : 1,
+          "rule" : "R26"
+        },
+        {
+          "detail" : "class FeedViewModel: ObservableObject",
+          "kind" : "observableObject",
+          "line" : 10,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "@Published",
+          "kind" : "publishedProperty",
+          "line" : 11,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "@Published",
+          "kind" : "publishedProperty",
+          "line" : 12,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "public func load takes a completion handler",
+          "kind" : "completionHandler",
+          "line" : 20,
+          "rule" : "R14"
+        },
+        {
+          "detail" : "DispatchQueue.main.async",
+          "kind" : "mainQueueDispatch",
+          "line" : 22,
+          "rule" : "R6"
+        }
+      ],
+      "linesOfCode" : 32,
+      "path" : "FeedKit/Sources/FeedKit/FeedViewModel.swift",
+      "position" : 18,
+      "rules" : [
+        "R6",
+        "R14",
+        "R26",
+        "R28"
+      ],
+      "score" : 11,
+      "tier" : "ui"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import Combine",
+          "kind" : "combineImport",
+          "line" : 1,
+          "rule" : "R26"
+        },
+        {
+          "detail" : "class BookingViewModel: ObservableObject",
+          "kind" : "observableObject",
+          "line" : 4,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "@Published",
+          "kind" : "publishedProperty",
+          "line" : 5,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "@Published",
+          "kind" : "publishedProperty",
+          "line" : 6,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "DispatchQueue.main.async",
+          "kind" : "mainQueueDispatch",
+          "line" : 19,
+          "rule" : "R6"
+        },
+        {
+          "detail" : "deinit calls methods",
+          "kind" : "isolatedDeinitWork",
+          "line" : 23,
+          "rule" : "R9"
+        },
+        {
+          "detail" : "public func load takes a completion handler",
+          "kind" : "completionHandler",
+          "line" : 27,
+          "rule" : "R14"
+        },
+        {
+          "detail" : "DispatchQueue.main.async",
+          "kind" : "mainQueueDispatch",
+          "line" : 31,
+          "rule" : "R6"
+        },
+        {
+          "detail" : "DispatchQueue.main.async",
+          "kind" : "mainQueueDispatch",
+          "line" : 33,
+          "rule" : "R6"
+        }
+      ],
+      "linesOfCode" : 32,
+      "path" : "BookingSync/Sources/BookingSync/BookingViewModel.swift",
+      "position" : 19,
+      "rules" : [
+        "R6",
+        "R9",
+        "R14",
+        "R26",
+        "R28"
+      ],
+      "score" : 18,
+      "tier" : "ui"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import Combine",
+          "kind" : "combineImport",
+          "line" : 1,
+          "rule" : "R26"
+        },
+        {
+          "detail" : "class ListingSearchViewModel: ObservableObject",
+          "kind" : "observableObject",
+          "line" : 5,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "@Published",
+          "kind" : "publishedProperty",
+          "line" : 6,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "@Published",
+          "kind" : "publishedProperty",
+          "line" : 7,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "@Published",
+          "kind" : "publishedProperty",
+          "line" : 8,
+          "rule" : "R28"
+        },
+        {
+          "detail" : "@Published",
+          "kind" : "publishedProperty",
+          "line" : 9,
+          "rule" : "R28"
+        },
+        {
+          "detail" : ".debounce",
+          "kind" : "combineOperator",
+          "line" : 20,
+          "rule" : "R26"
+        },
+        {
+          "detail" : ".removeDuplicates",
+          "kind" : "combineOperator",
+          "line" : 21,
+          "rule" : "R26"
+        },
+        {
+          "detail" : "AnyPublisher",
+          "kind" : "combinePublisherType",
+          "line" : 23,
+          "rule" : "R26"
+        },
+        {
+          "detail" : ".switchToLatest",
+          "kind" : "combineOperator",
+          "line" : 29,
+          "rule" : "R26"
+        },
+        {
+          "detail" : ".replaceError after flattening: the first error ends the pipeline",
+          "kind" : "combineErrorAfterFlatten",
+          "line" : 30,
+          "rule" : "R27"
+        },
+        {
+          "detail" : "sink captures self strongly",
+          "kind" : "combineStrongSink",
+          "line" : 32,
+          "rule" : "R29"
+        }
+      ],
+      "linesOfCode" : 39,
+      "path" : "SearchKit/Sources/SearchKit/ListingSearchViewModel.swift",
+      "position" : 20,
+      "rules" : [
+        "R26",
+        "R27",
+        "R28",
+        "R29"
+      ],
+      "score" : 29,
+      "tier" : "ui"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import LegacyCalendarAPI",
+          "kind" : "vendoredImport",
+          "line" : 2,
+          "rule" : "R10"
+        },
+        {
+          "detail" : "class BookingSyncTests: XCTestCase",
+          "kind" : "xctestSuite",
+          "line" : 9,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testCacheReturnsAvailability",
+          "kind" : "xctestCase",
+          "line" : 12,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testUnknownListingFails",
+          "kind" : "xctestCase",
+          "line" : 21,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testBooking",
+          "kind" : "xctestCase",
+          "line" : 29,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testConflictResolverServerWins",
+          "kind" : "xctestCase",
+          "line" : 36,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testFeedDeliversPushes",
+          "kind" : "xctestCase",
+          "line" : 42,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "XCTest expectation",
+          "kind" : "xctestExpectation",
+          "line" : 45,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testViewModelLoads",
+          "kind" : "xctestCase",
+          "line" : 54,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "XCTest expectation",
+          "kind" : "xctestExpectation",
+          "line" : 57,
+          "rule" : "R15"
+        }
+      ],
+      "linesOfCode" : 54,
+      "path" : "BookingSync/Tests/BookingSyncTests/BookingSyncTests.swift",
+      "position" : 21,
+      "rules" : [
+        "R10",
+        "R15"
+      ],
+      "score" : 14,
+      "tier" : "tests"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import LegacyNetworking",
+          "kind" : "vendoredImport",
+          "line" : 2,
+          "rule" : "R10"
+        },
+        {
+          "detail" : "class FeedKitTests: XCTestCase",
+          "kind" : "xctestSuite",
+          "line" : 5,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testFetchArticlesDecodesAndCaches",
+          "kind" : "xctestCase",
+          "line" : 10,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "XCTest expectation",
+          "kind" : "xctestExpectation",
+          "line" : 13,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testFetchArticlesInvalidJSONFails",
+          "kind" : "xctestCase",
+          "line" : 24,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "XCTest expectation",
+          "kind" : "xctestExpectation",
+          "line" : 26,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testViewModelLoadPublishesArticles",
+          "kind" : "xctestCase",
+          "line" : 40,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "XCTest expectation",
+          "kind" : "xctestExpectation",
+          "line" : 42,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testMarkReadIncrementsCount",
+          "kind" : "xctestCase",
+          "line" : 51,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testPrefetchReturnsAllLoadedImages",
+          "kind" : "xctestCase",
+          "line" : 58,
+          "rule" : "R15"
+        }
+      ],
+      "linesOfCode" : 52,
+      "path" : "FeedKit/Tests/FeedKitTests/FeedKitTests.swift",
+      "position" : 22,
+      "rules" : [
+        "R10",
+        "R15"
+      ],
+      "score" : 15,
+      "tier" : "tests"
+    },
+    {
+      "findings" : [
+        {
+          "detail" : "import Combine",
+          "kind" : "combineImport",
+          "line" : 1,
+          "rule" : "R26"
+        },
+        {
+          "detail" : "AnyPublisher",
+          "kind" : "combinePublisherType",
+          "line" : 7,
+          "rule" : "R26"
+        },
+        {
+          "detail" : "class SearchKitTests: XCTestCase",
+          "kind" : "xctestSuite",
+          "line" : 15,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testRapidTypingSearchesOnce",
+          "kind" : "xctestCase",
+          "line" : 16,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "XCTest expectation",
+          "kind" : "xctestExpectation",
+          "line" : 19,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "func testBlankQueryClearsResults",
+          "kind" : "xctestCase",
+          "line" : 32,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "XCTest expectation",
+          "kind" : "xctestExpectation",
+          "line" : 36,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "DispatchQueue.main.asyncAfter",
+          "kind" : "mainQueueDispatch",
+          "line" : 41,
+          "rule" : "R6"
+        },
+        {
+          "detail" : "func testLoadingFlagTurnsOffAfterResults",
+          "kind" : "xctestCase",
+          "line" : 49,
+          "rule" : "R15"
+        },
+        {
+          "detail" : "XCTest expectation",
+          "kind" : "xctestExpectation",
+          "line" : 51,
+          "rule" : "R15"
+        }
+      ],
+      "linesOfCode" : 50,
+      "path" : "SearchKit/Tests/SearchKitTests/SearchKitTests.swift",
+      "position" : 23,
+      "rules" : [
+        "R6",
+        "R15",
+        "R26"
+      ],
+      "score" : 17,
+      "tier" : "tests"
+    }
+  ],
+  "schemaVersion" : 1,
+  "summary" : {
+    "filesQueued" : 23,
+    "filesScanned" : 23,
+    "findings" : 96,
+    "findingsByRule" : {
+      "R1" : 7,
+      "R10" : 6,
+      "R11" : 1,
+      "R12" : 1,
+      "R14" : 4,
+      "R15" : 25,
+      "R19" : 1,
+      "R2" : 9,
+      "R21" : 2,
+      "R22" : 2,
+      "R23" : 2,
+      "R24" : 4,
+      "R26" : 11,
+      "R27" : 1,
+      "R28" : 11,
+      "R29" : 1,
+      "R5" : 1,
+      "R6" : 5,
+      "R9" : 2
+    }
+  }
+}
